@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إباء • 15</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    :root {
+      --bg-1: #fbf7f2; --bg-2: #f2e6da; --paper: rgba(255, 253, 250, 0.93);
+      --ink: #3a2e2a; --muted: #84726a; --rose: #b87c82; --rose-soft: #f3e4e6;
+      --gold: #c8a97e; --gold-soft: #e9d9c2; --shadow: 0 24px 60px rgba(74, 52, 42, 0.08);
+    }
+    body.theme-rose { --bg-1: #fdf5f6; --bg-2: #f4e2e6; --rose: #a86b73; --rose-soft: #f8e7ea; }
+    body.theme-gold { --bg-1: #fcf9f2; --bg-2: #efe3ca; --rose: #a67c52; --rose-soft: #f5ebd6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Tajawal', sans-serif; color: var(--ink); min-height: 100vh;
+      background: radial-gradient(circle at 15% 12%, #fffdf9 0%, transparent 45%), radial-gradient(circle at 86% 88%, var(--rose-soft) 0%, transparent 50%), linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      overflow-x: hidden; transition: background 0.45s ease;
+    }
+    #ambientDust { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.65; }
+    .screen { display: none; min-height: 100vh; padding: clamp(20px, 5vw, 38px) clamp(14px, 4vw, 24px) 108px; max-width: 780px; margin: 0 auto; align-items: center; justify-content: center; flex-direction: column; text-align: center; position: relative; z-index: 1; }
+    .screen.active { display: flex; }
+    .card { width: 100%; background: var(--paper); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(200, 169, 126, 0.35); border-radius: clamp(22px, 4vw, 32px); padding: clamp(22px, 5vw, 38px) clamp(16px, 4vw, 30px); box-shadow: var(--shadow); margin-bottom: 14px; }
+    .lock-card, .invite-card { max-width: 460px; }
+    .pill-tag { display: inline-block; padding: 5px 14px; border-radius: 999px; background: var(--rose-soft); color: #7e4f56; font-size: 12.5px; margin-bottom: 10px; border: 1px solid rgba(184, 124, 130, 0.25); }
+    h2, h3 { font-family: 'Amiri', serif; font-weight: 700; }
+    h2 { font-size: clamp(24px, 5vw, 32px); }
+    .subtitle { color: var(--muted); font-size: 14px; font-weight: 300; margin: 6px 0 18px; line-height: 1.85; }
+    .steps { display: flex; gap: 5px; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-soft); transition: all 0.25s ease; }
+    .dot.active { width: 20px; border-radius: 999px; background: var(--rose); }
+    .invite-title { font-family: 'Amiri', serif; font-size: clamp(28px, 6vw, 36px); font-weight: 700; margin-bottom: 8px; }
+    .invite-sub { color: var(--muted); font-size: clamp(15px, 3.8vw, 17px); margin-bottom: 20px; line-height: 1.8; }
+    .invite-arena { position: relative; min-height: 128px; border-radius: 24px; background: linear-gradient(180deg, #fffdf9, #f8f0e7); border: 1px dashed rgba(200, 169, 126, 0.45); display: flex; align-items: center; justify-content: center; gap: 14px; padding: 18px; overflow: hidden; }
+    .btn-accept { padding: 12px 26px; border: none; border-radius: 16px; background: linear-gradient(135deg, #4b3b35, #6c534a); color: #fffaf5; font-family: inherit; font-size: 15px; cursor: pointer; z-index: 2; }
+    .btn-decline { padding: 12px 22px; border-radius: 16px; border: 1px solid var(--gold-soft); background: #fffdf9; color: var(--muted); font-family: inherit; font-size: 14px; cursor: pointer; z-index: 2; transition: left 0.16s ease, top 0.16s ease; }
+    .btn-decline.runaway { position: absolute; }
+    .invite-note { margin-top: 12px; min-height: 22px; font-size: 13px; color: var(--rose); }
+    .en-banner { font-family: 'Amiri', serif; font-style: italic; font-size: clamp(22px, 5vw, 28px); color: #8f6268; margin-bottom: 6px; }
+    .greet-title { font-family: 'Amiri', serif; font-size: clamp(24px, 5vw, 30px); font-weight: 700; margin-bottom: 6px; }
+    .pin-input { width: 100%; padding: 14px 18px; border-radius: 18px; border: 1px solid var(--gold-soft); background: #fffdf9; text-align: center; font-size: 20px; letter-spacing: 5px; color: var(--ink); outline: none; }
+    .btn { margin-top: 14px; width: 100%; padding: 14px 24px; border: none; border-radius: 18px; background: linear-gradient(135deg, #4b3b35, #6c534a); color: #fffaf5; font-family: inherit; font-size: 15px; cursor: pointer; }
+    .btn-ghost { background: rgba(255, 253, 250, 0.9); color: var(--ink); border: 1px solid var(--gold-soft); border-radius: 999px; padding: 10px 20px; font-family: inherit; font-size: 13.5px; cursor: pointer; }
+    .error-msg { color: var(--rose); font-size: 14px; margin-top: 12px; min-height: 22px; }
+    .cake-wrap { background: linear-gradient(180deg, #fffdf9, #f8efe6); border-radius: 26px; padding: 26px 16px 20px; border: 1px solid rgba(200, 169, 126, 0.28); margin: 8px 0 14px; }
+    .candles { display: flex; flex-wrap: wrap; gap: 11px 9px; justify-content: center; align-items: flex-end; max-width: 340px; margin: 0 auto 12px; min-height: 52px; }
+    .candle { width: 10px; height: 32px; border-radius: 999px; background: linear-gradient(180deg, #fff6eb, #d6b292); position: relative; cursor: pointer; border: 1px solid rgba(200, 169, 126, 0.45); }
+    .candle:not(.lit) { opacity: 0.45; }
+    .candle.lit::before { content: ""; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 10px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 50% 75%, #fffef3, #f6c97e 62%, transparent); }
+    .cake-plate { max-width: 340px; margin: 0 auto; }
+    .cake-frost { height: 19px; border-radius: 18px 18px 10px 10px; background: linear-gradient(180deg, #fffaf6, #f4dfe2); border: 1px solid rgba(200, 169, 126, 0.35); }
+    .cake-body { height: 48px; margin-top: -6px; border-radius: 10px 10px 24px 24px; background: linear-gradient(180deg, #edd0d5, #dfb8c0); border: 1px solid rgba(200, 169, 126, 0.3); }
+    .candle-status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .wish-box { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .wish-box input { flex: 1; min-width: 190px; padding: 12px 16px; border-radius: 999px; border: 1px solid var(--gold-soft); background: #fffdf9; font-family: inherit; font-size: 14px; outline: none; }
+    .saved-wish { margin-top: 10px; font-size: 13px; color: var(--muted); font-style: italic; }
+    .bouquet-frame { max-width: 310px; margin: 6px auto 14px; padding: 14px; border-radius: 26px; background: linear-gradient(180deg, #fffdf9, #f8f0e7); border: 1px solid rgba(200, 169, 126, 0.28); }
+    .bouquet-svg { width: 100%; height: auto; display: block; }
+    .soft-note { color: var(--muted); font-size: 15px; line-height: 1.9; max-width: 460px; margin: 0 auto; }
+    .heart-controls { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .heart-stage { background: linear-gradient(180deg, #fffdf9, #f6eae9); border-radius: 26px; padding: 12px; border: 1px solid rgba(200, 169, 126, 0.35); overflow: hidden; }
+    #heartCanvas { width: 100%; max-width: 500px; height: auto; display: block; margin: 0 auto; }
+    .msg-box { text-align: right; background: #fffaf5; border: 1px solid rgba(200, 169, 126, 0.35); border-radius: 22px; padding: 24px 22px; min-height: 185px; line-height: 2.05; white-space: pre-line; font-size: 15.5px; }
+    .msg-author { font-family: 'Amiri', serif; font-weight: 700; color: var(--rose); margin-bottom: 8px; font-size: 21px; }
+    .vol-hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .star-sky { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+    .star-btn { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--gold-soft); background: #fffdf9; color: var(--muted); font-size: 21px; cursor: pointer; }
+    .star-btn.lit { background: radial-gradient(circle at 35% 30%, #fff6dc, #e5bf87); color: #3a2e2a; border-color: var(--gold); box-shadow: 0 0 18px rgba(200, 169, 126, 0.45); }
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+    .theme-box { padding: 15px; border-radius: 20px; border: 1px solid var(--gold-soft); background: #fffaf5; cursor: pointer; }
+    .theme-box.active { background: var(--rose-soft); border-color: var(--rose); font-weight: 600; }
+    .moment-quote { background: #fffaf5; border: 1px solid rgba(200, 169, 126, 0.3); border-radius: 22px; padding: 18px; line-height: 1.95; color: var(--ink); font-size: 15px; margin-top: 12px; }
+    .wax-seal { width: 90px; height: 90px; border-radius: 50%; margin: 4px auto 14px; background: radial-gradient(circle at 32% 30%, #cf959b, #9b6067 78%); color: #fff8f1; display: grid; place-items: center; font-family: 'Amiri', serif; font-size: 32px; font-weight: 700; }
+    .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 18px; }
+    .cd-item { background: #fffaf5; border: 1px solid rgba(200, 169, 126, 0.3); border-radius: 18px; padding: 12px 4px; }
+    .cd-num { font-size: clamp(18px, 4vw, 22px); font-weight: 700; }
+    .cd-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .closing-letter { background: #fffaf5; border: 1px solid rgba(200, 169, 126, 0.3); border-radius: 22px; padding: 18px 20px; line-height: 1.9; font-size: 15px; margin-bottom: 16px; }
+    .reply-area { width: 100%; min-height: 100px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--gold-soft); background: #fffdf9; font-family: inherit; font-size: 14.5px; line-height: 1.8; resize: vertical; outline: none; }
+    .reaction-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+    .react-btn { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--gold-soft); background: #fffdf9; color: var(--ink); font-family: inherit; font-size: 14px; cursor: pointer; }
+    .react-btn.selected { background: #4b3b35; color: #fffaf5; border-color: #4b3b35; }
+    .summary-card { margin-top: 14px; text-align: right; background: var(--rose-soft); border: 1px solid rgba(184, 124, 130, 0.25); border-radius: 18px; padding: 16px 18px; line-height: 1.85; font-size: 14.5px; display: none; }
+    .nav-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .audio-btn { position: fixed; bottom: 16px; left: 16px; z-index: 20; padding: 9px 15px; border-radius: 999px; border: 1px solid var(--gold-soft); background: rgba(255, 253, 250, 0.94); color: var(--ink); cursor: pointer; font-family: inherit; font-size: 13px; }
+    .audio-only { position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <canvas id="ambientDust"></canvas>
+  <video id="music" class="audio-only" src="music.mp4" preload="auto" autoplay loop playsinline disablePictureInPicture aria-hidden="true" tabindex="-1"></video>
+  <button class="audio-btn" id="audioToggle" onclick="toggleAudio()">♪ الموسيقى</button>
+
+  <!-- 1. الدعوة -->
+  <section class="screen active" id="s-1"><div class="card invite-card"><div class="pill-tag">1 / 15 • دعوة رقمية</div><div class="invite-title">هل حلوتي تقبل؟</div><p class="invite-sub">مفاجأة رقمية لعامش الخامس عشر<br>جاهزة تفتحينها معانا؟</p><div class="invite-arena" id="inviteArena"><button class="btn-accept" onclick="acceptInvite()">أوافق 🤍</button><button class="btn-decline" id="declineBtn" onpointerenter="dodgeDecline()" onclick="dodgeDecline()">ما أوافق</button></div><div class="invite-note" id="inviteNote"></div></div></section>
+
+  <!-- 2. الرمز -->
+  <section class="screen" id="s-2"><div class="card lock-card"><div class="pill-tag">2 / 15 • البوابة</div><div class="en-banner">Happy Birthday, My Princess</div><div class="greet-title">كلمة المرور يا جميلتي</div><p class="subtitle">اكتبي الرمز عشان تفتحين هديتش</p><input class="pin-input" id="passInput" type="text" placeholder="اكتبي الرمز..." autocomplete="off" onkeydown="if(event.key==='Enter') unlock()" /><button class="btn" onclick="unlock()">دخول</button><div class="error-msg" id="errMsg"></div></div></section>
+
+  <!-- 3. الكيكة -->
+  <section class="screen" id="s-3"><div class="card"><div class="pill-tag">3 / 15 • الشموع</div><h2>15 شمعة لإباء</h2><p class="subtitle">طفي الشموع واحفظي أمنيتش الرقمية</p><div class="cake-wrap"><div class="candles" id="candles"></div><div class="cake-plate"><div class="cake-frost"></div><div class="cake-body"></div></div><div class="candle-status" id="candleStatus">15 شمعة مضاءة</div></div><div class="wish-box"><input id="wishInput" type="text" placeholder="اكتبي أمنيتش هني..." /><button class="btn-ghost" onclick="saveWish()">حفظ</button></div><div class="saved-wish" id="savedWish"></div></div></section>
+
+  <!-- 4. قلب اللغات -->
+  <section class="screen" id="s-4"><div class="card"><div class="pill-tag">4 / 15 • قلب اللغات</div><h2>أحبك بلغات العالم</h2><p class="subtitle">محبة مكتوبة بلغات كثيرة في قلب واحد</p><div class="heart-controls"><button class="btn-ghost" onclick="setHeartMode('classic')">القلب الكلاسيكي</button><button class="btn-ghost" onclick="setHeartMode('glow')">إشراقة ناعمة</button></div><div class="heart-stage"><canvas id="heartCanvas" width="520" height="450"></canvas></div></div></section>
+
+  <!-- 5. رسالة تقى -->
+  <section class="screen" id="s-5"><div class="card"><div class="pill-tag">5 / 15 • الرسائل</div><div class="msg-box"><div class="msg-author">رسالة تقى</div>إباء حبيبتي كل عام وانتي بألف خير يا أجمل من كبر سنة جديدة من عمرها  ٢٨ ديسمبر مو مجرد تاريخ ميلادك هو يوم انولدت فيه إنسانة غالية على قلبي وايد يمكن فرقتنا المدارس وصرتي في مدرسة صفية وأنا في مدرسة إمامة بس والله إن اختلاف المدارس والمسافات ما يغير مكانتك عندي ولا ينسيني أيامنا وذكرياتنا الحلوة أتمنى لك سنة مليانة فرح ونجاح وتحقيق أمنيات وأتمنى أشوفك دايم مبسوطة وأشوفك تحققين كل اللي تتمنينه والله يديمك لي ولا يحرمني منك يا رب وأتمنى تبقين نفس إباء الحلوة اللي عرفتها وحبيتها وكل عام وانتي صديقتي الحلوة وكل عام وضحكتك ما تفارق وجهك أحبك وايد يا إباء ❣️🥳.</div><div class="vol-hint">♪ نزلنا الصوت شوي عشان تقرين بهدوء</div></div></section>
+
+  <!-- 6. رسالة جنان -->
+  <section class="screen" id="s-6"><div class="card"><div class="pill-tag">6 / 15 • الرسائل</div><div class="msg-box"><div class="msg-author">رسالة جنان</div>إباء، يا قطعة من هالقلب.. ✨
+خمس سنين مرت مثل الحلم، كبرنا فيها سوا وشاركتك كل تفاصيلك. ومستحيل أنسى أيام صف ثامن، ولا ذيك اللحظة لما الأستاذة ضربتك وطيرتك لين عند الباب عشان العلوج.. للحين نضحك عليها وتذكرني بروحك العفوية اللي ما تتغير!
+اليوم هو  (ثمانية وعشرين ديسمبر) مو بس يوم ميلادك، هو احتفال بوجود إنسانة خلت أيامي أحلى وأجمل. يا رب تكون سنة جديدة تشبه بياض قلبك، مليانة جبر خاطر وتحقيق أمنيات، وتظلين دايمًا الرفيقة اللي ما أستغني عنها.
+كل عام وأنتي بخير، والعمر كله سوا يا رب 🤍🎉</div><div class="vol-hint">♪ نزلنا الصوت شوي عشان تقرين بهدوء</div></div></section>
+
+  <!-- 7. رسالة سجى -->
+  <section class="screen" id="s-7"><div class="card"><div class="pill-tag">7 / 15 • الرسائل</div><div class="msg-box"><div class="msg-author">رسالة سجى</div>كل عام وأنتِ بخير يا أجمل صديقة. كل عام وأنتِ طيبة يا أحن وأطيب صديقة، عيد ميلاد سعيد، وأرجو من الله سبحانه وتعالى أن يمن عليك في هذه السنة الجديدة بالفرحة والسعادة والراحة💞</div><div class="vol-hint">♪ نزلنا الصوت شوي عشان تقرين بهدوء</div></div></section>
+
+  <!-- 8. رسالة مهرة -->
+  <section class="screen" id="s-8"><div class="card"><div class="pill-tag">8 / 15 • الرسائل</div><div class="msg-box"><div class="msg-author">رسالة مهرة</div>𝟸𝟾.𝟷𝟸.𝟸𝟶𝟷𝟷
+يا بخت ليل ضوى فيه يوم ميلادك كل عام  وانتي بخير حياتيي عسى عامك مديد وأيامك هنيه يا احلى وأغلى ما أهدتني الحياه و يا رب تكون هالسنة أجمل من كل السنين وتتحقق فيها كل أمنياتك  وتفرحين كثر ما تفرحين حل الي حلوك والله إني محظوظة فيك وبوجودش بحياتي وأتمنى ما يفرقنا شي وتبقين دايم قريبة مني لأنك من الأشخاص اللي لهم مكانة غير بقلبي أحبك وايد ويا رب أشوفك دايم بأحلى حال وعقبال مليون سنة وفي بدايه عامش أتمنى تكوني معي ودائما ونكمل كل سنين مع بعض والله أغلى منك ما لقيت ولا ودي ألقى عز الله انك غايه القلب واحب ناسي وان شاء صحبتنا للجنه❣️</div><div class="vol-hint">♪ نزلنا الصوت شوي عشان تقرين بهدوء</div></div></section>
+
+  <!-- 9. رسالة ريتال -->
+  <section class="screen" id="s-9"><div class="card"><div class="pill-tag">9 / 15 • الرسائل</div><div class="msg-box"><div class="msg-author">رسالة ريتال</div>يا إباء يا فرحة سكنت وسط قلبي
+مثل المطر لا هل يحيي أرض عطشانة
+
+يا إباء 28 ديسمبر تدخلين الخامسة عشرة والله ما أعرف كيف أشرح لج كثر ما أعزج بس اللي أعرفه إنج مب أي صديقة مرت في حياتي
+
+تذكرين أيام المدرسة من كنا مع بعض وكل يوم يجمعنا مكان وسوالف وضحك الحين كل وحدة صارت في مدرسة ودرب غير عن الثانية بس تدرين شو ما حسيت إن هالشي غير مكانج عندي لأن في ناس حتى لو ما نشوفهم كل يوم يظلون في البال وكأنهم ما غابوا وإنت وحدة من هالناس
+
+والله يا إباء إنج بالنسبة لي مثل الأخت ومب شرط نكون مع بعض كل يوم عشان تظل المحبة بيننا يمكن ما عاد تجمعنا نفس الفصول ولا نفس الممرات بس بتظل تجمعنا ذكريات ما تنمحي مثل أثر المطر في الأرض حتى لو نشفت تبقى ريحته
+
+وأتمنى من كل قلبي إنج تفرحين كثر ما فرحتي اللي حولج وإن كل شي تتمنينه يجيج في وقته الأحلى وإن ما تمر عليج أيام إلا وفيها شي يسعد قلبج
+
+ويا رب يا رب يوفقج في كل خطوة ويستر عليج وين ما رحتي ويحفظج من كل شر ويبعد عنج كل ضيقة وحزن ويرزقج راحة بال وفرحة ما تفارق قلبج يا رب تشوفين أحلامج تتحقق قدامج وتعيشين أيام تخليج تقولين الحمدلله على كل هالخير
+
+وعسى هالعمر الجديد يكون مليان أشياء تفرحج وعسى ضحكتج ما تغيب وقلبج ما يعرف إلا الطمأنينة وعسى ربي يكتب لج من الخير أكثر مما تتمنين
+
+وأباج تعرفين شغلة حتى لو فرقتنا المدارس وحتى لو ما صرنا نتلاقى مثل قبل بتظلين نفس إباء اللي أعزها وأعتبرها أخت ومهما مر الوقت ما بتتغير هالمعزة
+
+أحبج واجد يا إباء وعسى ربي لا يحرمني من وجودج في حياتي وكل عام وإنت بخير يا أختي ويا رب أشوفج دوم في أحسن حال 🤍</div><div class="vol-hint">♪ نزلنا الصوت شوي عشان تقرين بهدوء</div></div></section>
+
+  <!-- 10. باقة الورد -->
+  <section class="screen" id="s-10"><div class="card"><div class="pill-tag">10 / 15 • الباقة</div><h2>باقة ورد رقمية</h2><p class="subtitle">مرسومة بهدوء عشان تبقى معاش دايم</p><div class="bouquet-frame"><svg class="bouquet-svg" viewBox="0 0 320 230" fill="none"><path d="M160 205 C140 165, 105 130, 82 96" stroke="#8ea086" stroke-width="4" stroke-linecap="round"/><path d="M160 205 C152 162, 134 122, 128 74" stroke="#8ea086" stroke-width="4" stroke-linecap="round"/><path d="M160 205 C160 158, 160 112, 160 62" stroke="#8ea086" stroke-width="4" stroke-linecap="round"/><path d="M160 205 C168 162, 186 122, 192 74" stroke="#8ea086" stroke-width="4" stroke-linecap="round"/><path d="M160 205 C180 165, 215 130, 238 96" stroke="#8ea086" stroke-width="4" stroke-linecap="round"/><ellipse cx="114" cy="148" rx="22" ry="9" transform="rotate(-28 114 148)" fill="#a5b79c" opacity="0.85"/><ellipse cx="206" cy="148" rx="22" ry="9" transform="rotate(28 206 148)" fill="#a5b79c" opacity="0.85"/><circle cx="84" cy="96" r="24" fill="#f1d2d6"/><circle cx="84" cy="96" r="14" fill="#dfacb3"/><circle cx="236" cy="96" r="24" fill="#f1d2d6"/><circle cx="236" cy="96" r="14" fill="#dfacb3"/><circle cx="160" cy="64" r="30" fill="#ebd0d4"/><circle cx="160" cy="64" r="19" fill="#d9a1a8"/><circle cx="128" cy="108" r="20" fill="#f5e1e3"/><circle cx="192" cy="108" r="20" fill="#f5e1e3"/><path d="M132 178 Q160 192 188 178" stroke="#c8a97e" stroke-width="8" stroke-linecap="round"/><circle cx="160" cy="184" r="6" fill="#b89362"/></svg></div><p class="soft-note">باقة ما تذبل أبد، تفتحينها متى ما بغيتي.</p></div></section>
+
+  <!-- 11. خريطة نجوم 15 -->
+  <section class="screen" id="s-11"><div class="card"><div class="pill-tag">11 / 15 • سماء رقمية</div><h2>خريطة نجوم 15</h2><p class="subtitle">اضغطي على النجوم وخلّي كل وحدة تطلع لها جملة</p><div class="star-sky" id="starSky"></div><div class="moment-quote" id="starQuote">لمسي أي نجمة عشان تضيء ✦</div></div></section>
+
+  <!-- 12. إضاءة الموقع -->
+  <section class="screen" id="s-12"><div class="card"><div class="pill-tag">12 / 15 • ذوقش</div><h2>اختاري إضاءة هديتش</h2><div class="theme-grid"><div class="theme-box active" data-t="" onclick="setTheme('')">كريمي دافئ</div><div class="theme-box" data-t="theme-rose" onclick="setTheme('theme-rose')">وردي غروبي</div><div class="theme-box" data-t="theme-gold" onclick="setTheme('theme-gold')">ذهبي ناعم</div></div><div class="moment-quote" id="themeNote">الإضاءة الحالية: كريمي دافئ</div></div></section>
+
+  <!-- 13. بصمة 15 -->
+  <section class="screen" id="s-13"><div class="card"><div class="pill-tag">13 / 15 • رقم 15</div><h2>بصمة عامش الخامس عشر</h2><div class="moment-quote">رقم 15 هالمرة مو بس عمر؛ رقم يليق بحضور هادي، ذوق مرتب، وقلب ما يتكرر.</div></div></section>
+
+  <!-- 14. الكلمة الأخيرة قبل الختام -->
+  <section class="screen" id="s-14">
+    <div class="card">
+      <div class="pill-tag">14 / 15 • كلمة من القلب</div>
+      <div class="msg-box">
+        <div class="msg-author">لإباء</div>هاي حبي إباء كيفش؟ إباء حبي اليوم ميلادك، وصح كنا بس 3 سنوات  بس والله وكل يشهد كنتي الاخت مو بس لي، حل كل البنات. فرقتنا المدرسة بس لين تو نتذكر ضحكتش، ويوم تقومش أستاذة الرياضيات، ويوم تحلي حبر بوجهش وكل شي نتذكره  
+
+ثلاث سنين مرت علينا وإحنا نكبر، نضحك، ونخبي أسرارنا في نفس الزوايا، واليوم يوم أوقف وأشوف وين وصلنا، يغص قلبي من كثر ما أعزش. تدرين إن أكثر شي يوجع في الفراق مو المسافة، أكثر شي يوجع إنك تبي تحكي لحد عن شي صغير صار اليوم، وتلتفتي وما تلقين نفس اليد اللي كانت تمسكش، ولا نفس الصوت اللي يهديش.
+
+أيامنا كانت بسيطة بس كانت الدنيا كلها في عيوننا، ولين تو كل ما مرّ طاريش أحس كأن الوقت يسرقني ويرجعني لورا غصب. كبرتي وصرتي 15، بس والله لو تكبرين مية سنة، بتظلين ذيك البنت اللي سكنت القلب وما عاد أحد قدر يزحزحها. كل عام وأنتِ بخير يا أغلى من مرّ في عمري 🤍
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. الختام -->
+  <section class="screen" id="s-15"><div class="card"><div class="pill-tag">15 / 15 • الختام</div><div class="wax-seal">E5</div><h2>ختام المحبة</h2><p class="subtitle">28 ديسمبر • بداية سنة جديدة</p><div class="countdown"><div class="cd-item"><div class="cd-num" id="cdDays">0</div><div class="cd-lbl">أيام</div></div><div class="cd-item"><div class="cd-num" id="cdHours">0</div><div class="cd-lbl">ساعات</div></div><div class="cd-item"><div class="cd-num" id="cdMins">0</div><div class="cd-lbl">دقائق</div></div><div class="cd-item"><div class="cd-num" id="cdSecs">0</div><div class="cd-lbl">ثواني</div></div></div><div class="closing-letter">كل عام وأنتِ بخير يا إباء 🤍<br>هدية رقمية تبقى ذكرى حلوة مننا كلنا.</div><h3 style="font-size:25px; margin-bottom:6px;">عجبتش الهدية؟</h3><textarea class="reply-area" id="replyInput" placeholder="اكتبي رأيش هني..."></textarea><div class="reaction-row"><button class="react-btn" id="btnLike" onclick="setReaction('عجبتني وايد 🤍')">عجبتني وايد 🤍</button><button class="react-btn" id="btnNote" onclick="setReaction('عندي ملاحظة صغيرة ✨')">عندي ملاحظة صغيرة ✨</button></div><button class="btn" onclick="saveAndShowFeedback()">حفظ الرد وعرضه</button><div class="summary-card" id="summaryCard"></div></div></section>
+
+  <div class="nav-row" id="globalNav" style="position:fixed;bottom:52px;left:0;right:0;z-index:15;">
+    <button class="btn-ghost" onclick="prevSlide()">→ السابق</button>
+    <span class="pill-tag" id="slideCounter" style="margin:0;">1 / 15</span>
+    <button class="btn-ghost" onclick="nextSlide()">التالي ←</button>
+  </div>
+
+  <script>
+    const TOTAL = 15;
+    let currentSlide = 1;
+    let heartDrawn = false, heartMode = "classic", songStarted = false, volumeFadeTimer = null;
+    let selectedReaction = localStorage.getItem("ibaa_reaction_15") || "";
+
+    const LOVE_WORDS = ["أحبك", "أحبكِ", "I love you", "Je t'aime", "Ti amo", "Te quiero", "Ich liebe dich", "Eu te amo", "Я тебя люблю", "사랑해", "愛してる", "我爱你", "Seni seviyorum"];
+
+    for (let i = 1; i <= TOTAL; i++) {
+      const card = document.querySelector(`#s-${i} .card`);
+      const dots = document.createElement("div");
+      dots.className = "steps";
+      dots.innerHTML = Array.from({ length: TOTAL }, (_, idx) => `<span class="dot${idx + 1 === i ? " active" : ""}"></span>`).join("");
+      card.prepend(dots);
+    }
+
+    function showSlide(n) {
+      currentSlide = Math.min(TOTAL, Math.max(1, n));
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById(`s-${currentSlide}`);
+      target.classList.add("active");
+      document.getElementById("slideCounter").textContent = `${currentSlide} / 15`;
+      if (window.gsap) gsap.fromTo(target, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" });
+
+      const isMessageSlide = currentSlide >= 5 && currentSlide <= 9;
+      if (!music.paused) setVolumeSmooth(isMessageSlide ? 0.06 : 0.24, 650);
+      if (currentSlide === 4 && !heartDrawn) { drawHeartWords(); heartDrawn = true; }
+    }
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+
+    const dustCanvas = document.getElementById("ambientDust"), dCtx = dustCanvas.getContext("2d");
+    let dust = [];
+    function initDust() {
+      dustCanvas.width = window.innerWidth; dustCanvas.height = window.innerHeight;
+      dust = Array.from({ length: 24 }, () => ({ x: Math.random() * dustCanvas.width, y: Math.random() * dustCanvas.height, r: 1 + Math.random() * 2, vy: 0.2 + Math.random() * 0.35, vx: (Math.random() - 0.5) * 0.2, a: 0.2 + Math.random() * 0.4 }));
+    }
+    function tickDust() {
+      dCtx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
+      dust.forEach(p => { p.y -= p.vy; p.x += p.vx; if (p.y < -10) p.y = dustCanvas.height + 10; dCtx.beginPath(); dCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); dCtx.fillStyle = `rgba(200,169,126,${p.a})`; dCtx.fill(); });
+      requestAnimationFrame(tickDust);
+    }
+    initDust(); tickDust(); window.addEventListener("resize", initDust);
+
+    const music = document.getElementById("music");
+    function setVolumeSmooth(targetVol, durationMs = 650) {
+      if (volumeFadeTimer) clearInterval(volumeFadeTimer);
+      const startVol = music.volume, steps = 14, stepTime = durationMs / steps;
+      let count = 0;
+      volumeFadeTimer = setInterval(() => {
+        count++;
+        music.volume = Math.min(1, Math.max(0, startVol + (targetVol - startVol) * (count / steps)));
+        if (count >= steps) clearInterval(volumeFadeTimer);
+      }, stepTime);
+    }
+    function startMusicAuto() {
+      const isMessageSlide = currentSlide >= 5 && currentSlide <= 9;
+      music.volume = isMessageSlide ? 0.06 : 0.24;
+      music.play().then(() => { songStarted = true; document.getElementById("audioToggle").textContent = "❚❚ إيقاف"; }).catch(() => {});
+    }
+    function bindFirstGestureAudio() {
+      const unlockAudio = () => {
+        if (!songStarted || music.paused) startMusicAuto();
+        ["pointerdown", "pointermove", "touchstart", "keydown", "scroll"].forEach(ev => document.removeEventListener(ev, unlockAudio));
+      };
+      ["pointerdown", "pointermove", "touchstart", "keydown", "scroll"].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
+    }
+    window.addEventListener("DOMContentLoaded", () => { music.muted = false; music.volume = 0.24; startMusicAuto(); bindFirstGestureAudio(); });
+    function toggleAudio() {
+      if (music.paused) startMusicAuto();
+      else { music.pause(); songStarted = false; document.getElementById("audioToggle").textContent = "♪ الموسيقى"; }
+    }
+
+    let dodgeCount = 0;
+    const dodgeMessages = ["أفا! ما يمديش ترفضين هذي الدعوة 🤍", "شردت منش... جرّبي أوافق ✨", "الزر مستحي وما يبي يرفضش!"];
+    function dodgeDecline() {
+      startMusicAuto();
+      const arena = document.getElementById("inviteArena"), btn = document.getElementById("declineBtn");
+      btn.classList.add("runaway");
+      btn.style.left = `${Math.random() * Math.max(10, arena.clientWidth - btn.offsetWidth - 14)}px`;
+      btn.style.top = `${Math.random() * Math.max(10, arena.clientHeight - btn.offsetHeight - 14)}px`;
+      document.getElementById("inviteNote").textContent = dodgeMessages[dodgeCount++ % dodgeMessages.length];
+    }
+    function acceptInvite() { startMusicAuto(); showSlide(2); }
+    function unlock() {
+      if (document.getElementById("passInput").value.trim().toUpperCase() === "E5") {
+        document.getElementById("errMsg").textContent = ""; startMusicAuto(); showSlide(3);
+      } else {
+        document.getElementById("errMsg").textContent = "إباء حبي، الرمز ما صح... جرّبي مرة ثانية 🤍";
+      }
+    }
+
+    const candlesEl = document.getElementById("candles"), candleStatusEl = document.getElementById("candleStatus");
+    function updateCandleStatus() { const n = document.querySelectorAll(".candle.lit").length; candleStatusEl.textContent = n === 0 ? "طفيتي كل الشموع... تمنّي اللي فخاطرش 🤍" : `${n} من 15 شمعة مضاءة`; }
+    for (let i = 0; i < 15; i++) { const b = document.createElement("button"); b.className = "candle lit"; b.onclick = () => { b.classList.toggle("lit"); updateCandleStatus(); }; candlesEl.appendChild(b); }
+    function saveWish() { const v = document.getElementById("wishInput").value.trim(); if (!v) return; localStorage.setItem("ibaa_wish_15", v); document.getElementById("savedWish").textContent = `أمنيتش المحفوظة: "${v}"`; document.getElementById("wishInput").value = ""; }
+    if (localStorage.getItem("ibaa_wish_15")) document.getElementById("savedWish").textContent = `أمنيتش المحفوظة: "${localStorage.getItem("ibaa_wish_15")}"`;
+
+    function setHeartMode(m) { heartMode = m; drawHeartWords(); }
+    function drawHeartWords() {
+      const c = document.getElementById("heartCanvas"), ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      const cx = c.width / 2, cy = c.height / 2 + 12, scales = [9.5, 11.5, 13.5, 15.2];
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 10.5px Tahoma, sans-serif";
+      scales.forEach((scale, sIdx) => {
+        for (let i = 0; i < 86; i++) {
+          const angle = (i * 2 * Math.PI) / 86;
+          const x = cx + 16 * Math.pow(Math.sin(angle), 3) * scale;
+          const y = cy - (13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) * scale;
+          ctx.fillStyle = heartMode === "glow" ? ((i + sIdx) % 2 === 0 ? "#c8969c" : "#b89362") : ((i + sIdx) % 2 === 0 ? "#b87c82" : "#8f5c63");
+          ctx.fillText(LOVE_WORDS[(i + sIdx * 7) % LOVE_WORDS.length], x, y);
+        }
+      });
+      ctx.fillStyle = "#4b3b35"; ctx.font = "bold 21px Amiri, serif"; ctx.fillText("E5 • إباء", cx, cy);
+    }
+
+    const STAR_NOTES = [
+      "نجمة أولى: سنة 15 تبدأ بضحكة ما تنفهم إلا بيننا.",
+      "نجمة ثانية: ذوقش دايماً سابق وقته.",
+      "نجمة ثالثة: حضورش يغيّر جو المكان بدون أي مجهود.",
+      "نجمة رابعة: أيام حلوة وصور تبقى في الأرشيف.",
+      "نجمة خامسة: كل شي حلو يشبهش في هالسنة."
+    ];
+    const starSkyEl = document.getElementById("starSky");
+    STAR_NOTES.forEach(note => {
+      const btn = document.createElement("button"); btn.className = "star-btn"; btn.textContent = "✦";
+      btn.onclick = () => { btn.classList.toggle("lit"); document.getElementById("starQuote").textContent = note; };
+      starSkyEl.appendChild(btn);
+    });
+
+    const THEME_NAMES = { "": "كريمي دافئ", "theme-rose": "وردي غروبي", "theme-gold": "ذهبي ناعم" };
+    function setTheme(themeClass) {
+      document.body.classList.remove("theme-rose", "theme-gold");
+      if (themeClass) document.body.classList.add(themeClass);
+      document.querySelectorAll(".theme-box").forEach(box => box.classList.toggle("active", box.dataset.t === themeClass));
+      document.getElementById("themeNote").textContent = `الإضاءة الحالية: ${THEME_NAMES[themeClass] || "كريمي دافئ"}`;
+    }
+
+    function setReaction(val) { selectedReaction = val; localStorage.setItem("ibaa_reaction_15", val); document.getElementById("btnLike").classList.toggle("selected", val === "عجبتني وايد 🤍"); document.getElementById("btnNote").classList.toggle("selected", val === "عندي ملاحظة صغيرة ✨"); }
+    function renderSummary(replyText, reactionText) {
+      const card = document.getElementById("summaryCard"); if (!replyText && !reactionText) return;
+      card.style.display = "block";
+      const safeText = `رد إباء على الهدية:\nالتقييم: ${reactionText || "لم يُحدَّد"}\nالرسالة: ${replyText || "—"}`;
+      card.innerHTML = `<strong>رسالة إباء المحفوظة:</strong><br>التقييم: <strong>${reactionText || "لم يُحدَّد"}</strong><br>الكلام: ${replyText ? `"${replyText}"` : "—"}<br><button class="btn-ghost" style="margin-top:12px;" onclick='copyReply(${JSON.stringify(safeText)})'>نسخ الرسالة</button>`;
+    }
+    function copyReply(text) { if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => alert("تم نسخ الرسالة 🤍")); }
+    function saveAndShowFeedback() { const r = document.getElementById("replyInput").value.trim(); localStorage.setItem("ibaa_reply_15", r); renderSummary(r, selectedReaction); }
+    const savedReply = localStorage.getItem("ibaa_reply_15") || "";
+    if (savedReply) document.getElementById("replyInput").value = savedReply;
+    if (selectedReaction) setReaction(selectedReaction);
+    if (savedReply || selectedReaction) renderSummary(savedReply, selectedReaction);
+
+    function updateCountdown() {
+      const now = new Date(); let target = new Date(now.getFullYear(), 11, 28, 0, 0, 0);
+      if (now >= target) target = new Date(now.getFullYear() + 1, 11, 28, 0, 0, 0);
+      const diff = Math.max(0, target - now);
+      document.getElementById("cdDays").textContent = Math.floor(diff / 86400000);
+      document.getElementById("cdHours").textContent = Math.floor((diff % 86400000) / 3600000);
+      document.getElementById("cdMins").textContent = Math.floor((diff % 3600000) / 60000);
+      document.getElementById("cdSecs").textContent = Math.floor((diff % 60000) / 1000);
+    }
+    updateCountdown(); setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
